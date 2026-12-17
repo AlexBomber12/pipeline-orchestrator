@@ -1,6 +1,66 @@
 # Pipeline Orchestrator
 
-Pipeline orchestrator daemon that drives Claude Code or Codex CLI agents through PLANNED PR and FIX FEEDBACK workflows.
+> **April 10 – December 17, 2026 · Active development has ended.**
+> We’re keeping this repository as a record of what it took to leave an AI coding agent working on its own in 2026.
+
+## Why we built it
+
+We wanted our evenings back.
+
+In April, an agent could already write a patch and open a pull request. Then the tests would finish while we were away from the keyboard. A reviewer might spot a problem. The agent could often fix it, but someone still had to bring it the feedback, check the next run, merge the change and start the next task. That someone was us.
+
+Pipeline Orchestrator took over those handoffs. We could leave a queue of small tasks in Git, each with its dependencies and acceptance criteria. The daemon picked up the next one, ran the agent, watched GitHub for test results and reviews, and sent failures back for another attempt. When the checks and review passed, it could merge the PR and move on.
+
+## What happened along the way
+
+We [started on April 10](https://github.com/AlexBomber12/pipeline-orchestrator/commit/e787c8e5854305873193ef3b5b138e4fb9603219) with [Claude Code](https://github.com/AlexBomber12/pipeline-orchestrator/pull/7). A week later we added [Codex CLI](https://github.com/AlexBomber12/pipeline-orchestrator/pull/76). By May the daemon was managing several repositories, and other tools could [validate tasks through MCP](https://github.com/AlexBomber12/pipeline-orchestrator/pull/327) before adding them to the queue.
+
+We used Orchestrator to develop Orchestrator itself. One October change captures what made that hard. [PR #631](https://github.com/AlexBomber12/pipeline-orchestrator/pull/631) was about preserving work when an agent opened a PR and then failed. While working on that very change, the pipeline reached its limit of 25 fix attempts and [marked the task as failed](https://github.com/AlexBomber12/pipeline-orchestrator/commit/7a6cd10e1e071a22ed1b06f57f7c9c968088cb88). The PR [merged later that day](https://github.com/AlexBomber12/pipeline-orchestrator/commit/6805432dc424e739078bc8be5603aa1a72d16f64). Both records are still here.
+
+After a restart, how could we tell what had already happened and what was safe to try again? That question shaped our work on [recovery](https://github.com/AlexBomber12/pipeline-orchestrator/pull/673) and [evidence of completion](https://github.com/AlexBomber12/pipeline-orchestrator/pull/680). In November we brought activity from all repositories into [one timeline](https://github.com/AlexBomber12/pipeline-orchestrator/pull/726) so we could see what had happened while we were away.
+
+## Why we stopped
+
+By December we were still shipping changes, but we had stopped reaching for Orchestrator. In our day-to-day work, Codex could now stay with a task across several pull requests, investigate unexpected failures and adjust its plan. Much of the coordination we had spent the spring building had become part of a single session.
+
+We still had decisions to make. Was this the right problem to solve? Did the result work for the person who needed it? Was it time to stop? We asked that last question about Orchestrator, too.
+
+On December 17 we decided to leave the project here. Eight months earlier, keeping an agent going after the first pull request had been a project in its own right. We wanted to remember that.
+
+<details>
+<summary>История проекта на русском языке</summary>
+
+### Зачем мы это сделали
+
+Мы хотели вернуть себе вечера.
+
+В апреле 2026 года агент уже мог написать код и открыть pull request. Но стоило отойти от компьютера, как заканчивались тесты или приходили замечания. Агент часто мог сам всё исправить. Оставалось передать ему замечания, дождаться новой проверки, принять изменение и дать следующую задачу. И так весь вечер.
+
+Мы оставили в Git очередь небольших задач с зависимостями и критериями приёмки. Orchestrator выбирал следующую задачу, запускал агента, следил за проверками и передавал ему замечания. После успешных проверок и одобрения он мог сам выполнить слияние и продолжить работу.
+
+### Как развивался проект
+
+Начали 10 апреля с Claude Code. Через неделю подключили Codex CLI. В мае Orchestrator уже работал с несколькими репозиториями, а через MCP можно было проверить задание до его постановки в очередь.
+
+С помощью Orchestrator мы разрабатывали и сам Orchestrator. В октябре в [PR #631](https://github.com/AlexBomber12/pipeline-orchestrator/pull/631) мы решали, как сохранить работу, если агент успел открыть PR, а затем завершился с ошибкой. На этой самой задаче после 25 попыток исправления Orchestrator остановился и записал в [файл задачи](tasks/PR-402.md) статус `ERROR`. Позже в тот же день изменения вошли в основную ветку. В истории остались обе записи.
+
+Как после перезапуска понять, что уже сделано и что можно безопасно повторить? Этому мы посвятили значительную часть осени. В ноябре собрали события всех репозиториев в одну ленту, чтобы по возвращении можно было увидеть, что произошло за время нашего отсутствия.
+
+### Почему мы остановились
+
+К декабрю мы заметили, что почти перестали запускать Orchestrator. За одну длинную сессию Codex уже мог провести задачу через несколько PR, разобраться с неожиданной проблемой и скорректировать план. Многое из того, что мы программировали весной, агент теперь делал сам.
+
+За нами оставались другие вопросы. Ту ли проблему мы решаем? Помогло ли это человеку, для которого мы всё затеяли? Пора ли остановиться? Последний вопрос мы задали и про сам Orchestrator.
+
+17 декабря мы решили закончить активную разработку и сохранить проект. Всего восемь месяцев назад, чтобы агент продолжил работу после первого PR, нам пришлось написать для этого отдельную программу. Хочется помнить, что было и такое время.
+
+</details>
+
+## Technical reference
+
+The original operating notes follow. They describe the project as it stood in 2026. See also the [design notes](DESIGN.md) and [project roadmap](docs/roadmap.md).
+
+The daemon runs Claude Code or Codex CLI. The [repository instructions](AGENTS.md) describe the `AUTO PR`, `PLANNED PR` and `FIX FEEDBACK` workflows.
 
 ## Architecture
 
